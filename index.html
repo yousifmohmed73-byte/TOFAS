@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -6,101 +7,42 @@
 <meta name="theme-color" content="#080914">
 <title>TOFAS | مساعدك الذكي</title>
 <style>
-:root {
-  --bg:#080914;
-  --panel:#111326;
-  --line:#292b49;
-  --purple:#9875ff;
-  --cyan:#28d8ef;
-  --muted:#a6a8c2;
-}
-* { box-sizing:border-box }
-body {
-  margin:0;
-  min-height:100vh;
-  background:radial-gradient(circle at 85% 0,#24204a,transparent 35%),var(--bg);
-  color:#f7f7ff;
-  font-family:Arial,Tahoma,sans-serif;
-}
-button,input,textarea { font:inherit }
-.wrap { max-width:950px;margin:auto;padding:20px 15px 50px }
-header {
-  display:flex;justify-content:space-between;
-  align-items:center;margin-bottom:35px;
-}
-.logo {
-  font-size:27px;font-weight:900;letter-spacing:3px;
-  background:linear-gradient(90deg,var(--cyan),var(--purple));
-  -webkit-background-clip:text;color:transparent;
-}
-.tag {
-  color:var(--muted);font-size:11px;
-  border:1px solid var(--line);padding:8px 12px;border-radius:30px;
-}
-.hero { text-align:center;margin:35px 0 }
-.orb {
-  width:75px;height:75px;border-radius:50%;margin:0 auto 20px;
-  background:radial-gradient(circle at 35% 30%,white,#a58aff 20%,#6845d9 50%,#10204d 80%);
-  box-shadow:0 0 35px #9875ff99,0 0 70px #28d8ef33;
-}
-h1 { font-size:clamp(30px,7vw,48px);margin:0 0 12px }
-.gradient {
-  background:linear-gradient(90deg,var(--cyan),#b59aff);
-  -webkit-background-clip:text;color:transparent;
-}
-.sub { color:var(--muted);line-height:1.9 }
-.card {
-  background:#111326ee;border:1px solid var(--line);
-  border-radius:19px;padding:20px;margin-bottom:15px;
-}
-h2 { font-size:19px;margin:0 0 15px }
-.grid { display:grid;grid-template-columns:1fr 1fr;gap:15px }
-.field {
-  width:100%;padding:14px;margin:7px 0;
-  border:1px solid #343653;background:#090b19;
-  border-radius:12px;color:white;outline:none;
-}
-.field:focus { border-color:var(--purple) }
-.btn {
-  border:0;border-radius:12px;padding:13px 17px;
-  background:linear-gradient(100deg,#7652e8,#287fcb);
-  color:white;font-weight:bold;cursor:pointer;
-}
-.full { width:100%;margin-top:8px }
-.secondary { background:#252740;border:1px solid #414363 }
-.btn:disabled { opacity:.5 }
-.hidden { display:none!important }
-.muted { color:var(--muted);font-size:13px;line-height:1.8 }
-.msg { color:var(--cyan);font-size:13px;line-height:1.8;min-height:20px }
-.topline {
-  display:flex;align-items:center;justify-content:space-between;
-  gap:10px;flex-wrap:wrap;margin-bottom:15px;
-}
-.topline .btn { width:auto }
-.chatbox {
-  height:390px;overflow-y:auto;padding:12px;
-  background:#090b19;border:1px solid var(--line);
-  border-radius:14px;margin:15px 0;
-}
-.bubble {
-  padding:12px 14px;border-radius:14px;
-  margin:9px 0;max-width:90%;line-height:1.8;
-  white-space:pre-wrap;overflow-wrap:anywhere;
-}
-.user { background:#29234b;margin-right:auto }
-.bot { background:#172a3b;margin-left:auto;border:1px solid #24536a }
-.composer { display:flex;gap:8px;align-items:end }
-.composer textarea { resize:vertical;min-height:52px;max-height:130px;flex:1 }
-.notice {
-  background:#292312;border:1px solid #66552b;
-  color:#f5d995;padding:12px;border-radius:12px;
-  font-size:12px;line-height:1.8;margin-top:15px;
-}
-footer { text-align:center;color:#73758f;font-size:12px;margin-top:30px }
-@media(max-width:650px) {
-  .grid { grid-template-columns:1fr }
-  .chatbox { height:55vh;min-height:300px }
-}
+:root{--bg:#080914;--panel:#111326;--line:#292b49;--purple:#9875ff;--cyan:#28d8ef;--muted:#a6a8c2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 85% 0,#24204a,transparent 35%),var(--bg);color:#f7f7ff;font-family:Arial,Tahoma,sans-serif}
+button,input,textarea{font:inherit}
+.wrap{max-width:950px;margin:auto;padding:20px 15px 50px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:35px}
+.logo{font-size:27px;font-weight:900;letter-spacing:3px;background:linear-gradient(90deg,var(--cyan),var(--purple));-webkit-background-clip:text;color:transparent}
+.tag{color:var(--muted);font-size:11px;border:1px solid var(--line);padding:8px 12px;border-radius:30px}
+.hero{text-align:center;margin:35px 0}
+.orb{width:75px;height:75px;border-radius:50%;margin:0 auto 20px;background:radial-gradient(circle at 35% 30%,white,#a58aff 20%,#6845d9 50%,#10204d 80%);box-shadow:0 0 35px #9875ff99,0 0 70px #28d8ef33}
+h1{font-size:clamp(30px,7vw,48px);margin:0 0 12px}
+.gradient{background:linear-gradient(90deg,var(--cyan),#b59aff);-webkit-background-clip:text;color:transparent}
+.sub{color:var(--muted);line-height:1.9}
+.card{background:#111326ee;border:1px solid var(--line);border-radius:19px;padding:20px;margin-bottom:15px}
+h2{font-size:19px;margin:0 0 15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.field{width:100%;padding:14px;margin:7px 0;border:1px solid #343653;background:#090b19;border-radius:12px;color:white;outline:none}
+.field:focus{border-color:var(--purple)}
+.btn{border:0;border-radius:12px;padding:13px 17px;background:linear-gradient(100deg,#7652e8,#287fcb);color:white;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.full{width:100%;margin-top:8px}
+.secondary{background:#252740;border:1px solid #414363}
+.btn:disabled{opacity:.5}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:13px;line-height:1.8}
+.msg{color:var(--cyan);font-size:13px;line-height:1.8;min-height:20px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.chatbox{height:390px;overflow-y:auto;padding:12px;background:#090b19;border:1px solid var(--line);border-radius:14px;margin:15px 0}
+.bubble{padding:12px 14px;border-radius:14px;margin:9px 0;max-width:90%;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{background:#29234b;margin-right:auto}
+.bot{background:#172a3b;margin-left:auto;border:1px solid #24536a}
+.composer{display:flex;gap:8px;align-items:end}
+.composer textarea{resize:vertical;min-height:52px;max-height:130px;flex:1}
+.notice{background:#292312;border:1px solid #66552b;color:#f5d995;padding:12px;border-radius:12px;font-size:12px;line-height:1.8;margin-top:15px}
+footer{text-align:center;color:#73758f;font-size:12px;margin-top:30px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.chatbox{height:55vh;min-height:300px}.top-actions .btn{padding:10px}}
 </style>
 </head>
 <body>
@@ -108,7 +50,10 @@ footer { text-align:center;color:#73758f;font-size:12px;margin-top:30px }
 
 <header>
   <div class="logo">TOFAS</div>
-  <div class="tag">AI BROWSER ASSISTANT</div>
+  <div id="headerActions" class="top-actions">
+    <div class="tag">AI BROWSER ASSISTANT</div>
+    <a id="adminLink" class="btn hidden" href="/admin.html">لوحة التحكم</a>
+  </div>
 </header>
 
 <section class="hero">
@@ -123,7 +68,7 @@ footer { text-align:center;color:#73758f;font-size:12px;margin-top:30px }
     <input id="regName" class="field" placeholder="اسمك">
     <input id="regEmail" class="field" type="email" placeholder="البريد الإلكتروني">
     <input id="regPass" class="field" type="password" placeholder="كلمة المرور">
-    <button id="registerBtn" class="btn full">إنشاء الحساب</button>
+    <button id="registerBtn" class="btn full">إنشاء الحساب والدخول</button>
   </div>
 
   <div class="card">
@@ -143,7 +88,10 @@ footer { text-align:center;color:#73758f;font-size:12px;margin-top:30px }
       <strong>مساعد TOFAS الذكي</strong>
       <div id="userEmail" class="muted"></div>
     </div>
-    <button id="logoutBtn" class="btn secondary">تسجيل الخروج</button>
+    <div class="top-actions">
+      <a id="adminLinkInside" class="btn hidden" href="/admin.html">لوحة التحكم</a>
+      <button id="logoutBtn" class="btn secondary">تسجيل الخروج</button>
+    </div>
   </div>
 
   <div id="chatbox" class="chatbox">
@@ -158,7 +106,7 @@ footer { text-align:center;color:#73758f;font-size:12px;margin-top:30px }
   <p id="chatMsg" class="msg"></p>
 
   <div class="notice">
-    يمكنك سؤال المساعد عن أي موضوع نصي. فتح المواقع متاح، لكن قراءة محتوى المواقع الأخرى تلقائيًا والكرة العائمة تحتاجان إلى بناء متصفح TOFAS أو إضافة متصفح مستقلة.
+    يمكنك سؤال المساعد عن أي موضوع نصي. قراءة محتوى المواقع الأخرى تلقائيًا والكرة العائمة تحتاجان إلى بناء متصفح TOFAS أو إضافة متصفح مستقلة.
   </div>
 
   <hr style="border-color:#292b49;margin:22px 0">
@@ -180,14 +128,12 @@ import {
   getAuth,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  sendEmailVerification,
   sendPasswordResetEmail,
   onAuthStateChanged,
   signOut,
   updateProfile
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
-// إعدادات مشروع Firebase الحالي TOFAS
 const firebaseConfig = {
   apiKey: "AIzaSyBU52EQ3cXd5zjtem2ChucZpD1WBwqNgEo",
   authDomain: "tofas-b8111.firebaseapp.com",
@@ -217,24 +163,30 @@ function friendlyError(error) {
   return errors[error.code] || "حدث خطأ. حاول مرة أخرى.";
 }
 
-// إنشاء حساب
+// إنشاء حساب والدخول مباشرة دون تأكيد البريد
 $("registerBtn").onclick = async () => {
   const name = $("regName").value.trim();
   const email = $("regEmail").value.trim();
   const password = $("regPass").value;
 
   if (!name || !email || password.length < 6) {
-    return message("authMsg", "أكمل البيانات وتأكد من كلمة المرور.");
+    return message("authMsg", "أكمل البيانات وتأكد أن كلمة المرور 6 أحرف على الأقل.");
   }
 
   $("registerBtn").disabled = true;
 
   try {
-    const result = await createUserWithEmailAndPassword(auth, email, password);
-    await updateProfile(result.user, { displayName: name });
-    await sendEmailVerification(result.user);
-    await signOut(auth);
-    message("authMsg", "تم إنشاء الحساب. افتح بريدك واضغط رابط التأكيد.");
+    const result = await createUserWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    await updateProfile(result.user, {
+      displayName: name
+    });
+
+    message("authMsg", "تم إنشاء حسابك! أهلًا بك في TOFAS.");
   } catch (error) {
     message("authMsg", friendlyError(error));
   } finally {
@@ -242,23 +194,18 @@ $("registerBtn").onclick = async () => {
   }
 };
 
-// تسجيل الدخول
+// تسجيل الدخول دون شرط تأكيد البريد
 $("loginBtn").onclick = async () => {
   $("loginBtn").disabled = true;
 
   try {
-    const result = await signInWithEmailAndPassword(
+    await signInWithEmailAndPassword(
       auth,
       $("loginEmail").value.trim(),
       $("loginPass").value
     );
 
-    if (!result.user.emailVerified) {
-      await signOut(auth);
-      return message("authMsg", "أكد بريدك الإلكتروني أولًا.");
-    }
-
-    message("authMsg", "");
+    message("authMsg", "تم تسجيل الدخول بنجاح.");
   } catch (error) {
     message("authMsg", friendlyError(error));
   } finally {
@@ -284,19 +231,22 @@ $("resetBtn").onclick = async () => {
 
 $("logoutBtn").onclick = () => signOut(auth);
 
-// مراقبة حالة الحساب
+// عرض الواجهة بعد تسجيل الدخول
 onAuthStateChanged(auth, user => {
-  const loggedIn = !!user && user.emailVerified;
+  const loggedIn = !!user;
 
   $("authArea").classList.toggle("hidden", loggedIn);
   $("appArea").classList.toggle("hidden", !loggedIn);
+  $("adminLink").classList.toggle("hidden", !loggedIn);
+  $("adminLinkInside").classList.toggle("hidden", !loggedIn);
 
   if (loggedIn) {
-    $("userEmail").textContent = user.email;
+    $("userEmail").textContent = user.email || "";
+  } else {
+    conversation = [];
   }
 });
 
-// عرض رسالة في المحادثة
 function addBubble(text, type) {
   const bubble = document.createElement("div");
   bubble.className = "bubble " + type;
@@ -313,7 +263,7 @@ async function sendQuestion() {
   const user = auth.currentUser;
   const question = $("question").value.trim();
 
-  if (!user || !user.emailVerified) {
+  if (!user) {
     return message("chatMsg", "سجّل الدخول أولًا.");
   }
 
@@ -324,7 +274,10 @@ async function sendQuestion() {
   message("chatMsg", "جاري التفكير...");
 
   addBubble(question, "user");
-  conversation.push({ role: "user", content: question });
+  conversation.push({
+    role: "user",
+    content: question
+  });
 
   try {
     const token = await user.getIdToken();
@@ -335,7 +288,9 @@ async function sendQuestion() {
         "Content-Type": "application/json",
         "Authorization": "Bearer " + token
       },
-      body: JSON.stringify({ messages: conversation })
+      body: JSON.stringify({
+        messages: conversation
+      })
     });
 
     const data = await response.json();
@@ -346,7 +301,12 @@ async function sendQuestion() {
 
     const answer = data.answer || "لم تصل إجابة.";
     addBubble(answer, "bot");
-    conversation.push({ role: "assistant", content: answer });
+
+    conversation.push({
+      role: "assistant",
+      content: answer
+    });
+
     message("chatMsg", "");
   } catch (error) {
     addBubble(error.message || "حدث خطأ في الاتصال.", "bot");
