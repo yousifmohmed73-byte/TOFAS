@@ -1,22 +1,37 @@
+
 import OpenAI from "openai";
-import { initializeApp, getApps, cert } from "firebase-admin/app";
+import {
+  initializeApp,
+  getApps,
+  cert
+} from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 
 function getFirebaseAdmin() {
   if (getApps().length) return getApps()[0];
 
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (!raw) throw new Error("FIREBASE_SERVICE_ACCOUNT is missing");
 
-  const serviceAccount = JSON.parse(raw);
-  initializeApp({ credential: cert(serviceAccount) });
+  if (!raw) {
+    throw new Error("FIREBASE_SERVICE_ACCOUNT is missing");
+  }
+
+  initializeApp({
+    credential: cert(JSON.parse(raw))
+  });
+
   return getApps()[0];
 }
 
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
-    return res.status(405).json({ error: "Method not allowed" });
+
+    return res.status(405).json({
+      error: "Method not allowed"
+    });
   }
 
   try {
@@ -28,27 +43,34 @@ export default async function handler(req, res) {
       : "";
 
     if (!idToken) {
-      return res.status(401).json({ error: "يجب تسجيل الدخول أولًا." });
+      return res.status(401).json({
+        error: "يجب تسجيل الدخول أولًا."
+      });
     }
 
     const decoded = await getAuth().verifyIdToken(idToken);
 
-    if (!decoded.email_verified) {
-      return res.status(403).json({ error: "أكد بريدك الإلكتروني أولًا." });
-    }
-
     const { messages } = req.body || {};
 
-    if (!Array.isArray(messages) || messages.length === 0 || messages.length > 20) {
-      return res.status(400).json({ error: "الرسائل المرسلة غير صالحة." });
+    if (
+      !Array.isArray(messages) ||
+      messages.length === 0 ||
+      messages.length > 20
+    ) {
+      return res.status(400).json({
+        error: "الرسائل المرسلة غير صالحة."
+      });
     }
 
-    const safeMessages = messages.map((item) => {
+    const safeMessages = messages.map(item => {
       if (!["user", "assistant"].includes(item.role)) {
         throw new Error("Invalid message role");
       }
 
-      if (typeof item.content !== "string" || item.content.length > 12000) {
+      if (
+        typeof item.content !== "string" ||
+        item.content.length > 12000
+      ) {
         throw new Error("Invalid message content");
       }
 
@@ -70,21 +92,29 @@ export default async function handler(req, res) {
     });
 
     const completion = await client.chat.completions.create({
-      model: process.env.AI_GATEWAY_MODEL || "openai/gpt-4.1-mini",
+      model:
+        process.env.AI_GATEWAY_MODEL ||
+        "openai/gpt-4.1-mini",
       messages: [
         {
           role: "system",
-          content: "أنت مساعد TOFAS الذكي. أجب باللغة التي يستخدمها الشخص، وكن واضحًا ودقيقًا ومفيدًا."
+          content:
+            "أنت مساعد TOFAS الذكي. أجب باللغة التي يستخدمها الشخص، وكن واضحًا ودقيقًا ومفيدًا."
         },
         ...safeMessages
       ]
     });
 
-    const answer = completion.choices?.[0]?.message?.content;
+    const answer =
+      completion.choices?.[0]?.message?.content;
 
     return res.status(200).json({
-      answer: typeof answer === "string" ? answer : "لم أتمكن من تكوين إجابة."
+      answer:
+        typeof answer === "string"
+          ? answer
+          : "لم أتمكن من تكوين إجابة."
     });
+
   } catch (error) {
     console.error("TOFAS assistant error:", error);
 
