@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TOFAS | لوحة المالك</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#080b16;color:#f4f6ff;font-family:Arial,sans-serif}
+    button,input,textarea{font:inherit}
+    .wrap{max-width:1100px;margin:auto;padding:22px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:25px}
+    .logo{font-size:27px;font-weight:900;color:#a78bfa}
+    .muted{color:#9ba5bd;font-size:13px}
+    .panel{background:#11182a;border:1px solid #26324c;border-radius:17px;padding:20px;margin-bottom:18px}
+    h2{font-size:19px;margin:0 0 17px}
+    input,textarea{width:100%;padding:13px;margin:7px 0 13px;border-radius:10px;border:1px solid #35415d;background:#080f20;color:white;outline:none}
+    textarea{min-height:95px;resize:vertical}
+    button{border:0;border-radius:10px;padding:11px 16px;background:#7656e8;color:white;font-weight:bold;cursor:pointer}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    .secondary{background:#26324c}
+    .danger{background:#a63850}
+    .success{background:#137b62}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}
+    .stat{background:#0b1222;border:1px solid #26324c;padding:17px;border-radius:13px}
+    .number{font-size:28px;font-weight:bold;color:#a78bfa;margin-top:9px}
+    .hidden{display:none!important}
+    .user{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #26324c;flex-wrap:wrap}
+    .user:last-child{border:0}
+    .user-email{font-weight:bold;overflow-wrap:anywhere}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    .status{font-size:12px;color:#8ee7c9;margin-top:6px}
+    #message{padding:12px;border-radius:10px;margin:12px 0;display:none}
+    .error{background:#421d2b;color:#ffb8c6}
+    .ok{background:#123b32;color:#9df0d3}
+    .login{max-width:430px;margin:75px auto}
+    .empty{text-align:center;color:#9ba5bd;padding:25px}
+    @media(max-width:550px){.wrap{padding:14px}.panel{padding:15px}.user{align-items:flex-start}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="logo">TOFAS</div>
+      <div class="muted">لوحة إدارة المالك</div>
+    </div>
+    <button id="logout" class="secondary hidden">تسجيل الخروج</button>
+  </header>
+
+  <div id="message"></div>
+
+  <section id="loginBox" class="panel login">
+    <h2>دخول المالك</h2>
+    <p class="muted">سجّل الدخول بحساب المالك المصرّح به.</p>
+    <input id="email" type="email" placeholder="البريد الإلكتروني">
+    <input id="password" type="password" placeholder="كلمة المرور">
+    <button id="loginBtn" style="width:100%">دخول لوحة التحكم</button>
+  </section>
+
+  <main id="dashboard" class="hidden">
+    <section class="grid">
+      <div class="stat">
+        <div class="muted">إجمالي المستخدمين المعروضين</div>
+        <div class="number" id="usersCount">0</div>
+      </div>
+      <div class="stat">
+        <div class="muted">طلبات النقاط المعلقة</div>
+        <div class="number" id="requestsCount">0</div>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top:18px">
+      <h2>إدارة المستخدمين</h2>
+      <input id="userSearch" placeholder="ابحث بالبريد الإلكتروني أو الاسم">
+      <div id="usersList" class="empty">جارٍ تحميل المستخدمين...</div>
+      <p id="usersNote" class="muted"></p>
+      <button id="refreshUsers" class="secondary">تحديث القائمة</button>
+    </section>
+
+    <section class="panel">
+      <h2>إعدادات الموقع</h2>
+      <label>اسم الموقع</label>
+      <input id="siteName" maxlength="60" placeholder="TOFAS">
+      <label>إعلان الموقع</label>
+      <textarea id="announcement" maxlength="500" placeholder="اكتب إعلانًا يظهر للمستخدمين"></textarea>
+      <label>بريد الدعم</label>
+      <input id="supportEmail" type="email" maxlength="160" placeholder="support@example.com">
+      <label style="display:flex;gap:10px;align-items:center;margin:12px 0">
+        <input id="maintenanceMode" type="checkbox" style="width:auto;margin:0">
+        تفعيل وضع الصيانة
+      </label>
+      <button id="saveSettings">حفظ الإعدادات</button>
+    </section>
+  </main>
+</div>
+
+<script type="module">
+  import { initializeApp } from
+    "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+  import {
+    getAuth,
+    onAuthStateChanged,
+    signInWithEmailAndPassword,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBU52EQ3cXd5zjtem2ChucZpD1WBwqNgEo",
+    authDomain: "tofas-b8111.firebaseapp.com",
+    projectId: "tofas-b8111",
+    storageBucket: "tofas-b8111.firebasestorage.app",
+    messagingSenderId: "402135103355",
+    appId: "1:402135103355:web:ec6aa1540a080aacc5efde",
+    measurementId: "G-S4BPGY6PG3"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  const $ = id => document.getElementById(id);
+  let users = [];
+
+  function message(text, type = "ok") {
+    $("message").textContent = text;
+    $("message").className = type;
+    $("message").style.display = "block";
+    window.scrollTo({top: 0, behavior: "smooth"});
+  }
+
+  async function api(action, data = null) {
+    const user = auth.currentUser;
+    if (!user) throw new Error("سجّل الدخول أولًا.");
+
+    const token = await user.getIdToken();
+
+    const response = await fetch("/api/admin", {
+      method: data ? "POST" : "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: data ? JSON.stringify({action, ...data}) : undefined
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "حدث خطأ.");
+    }
+
+    return result;
+  }
+
+  async function loadDashboard() {
+    $("usersList").textContent = "جارٍ تحميل المستخدمين...";
+
+    try {
+      const result = await api();
+
+      users = result.users || [];
+      $("usersCount").textContent = users.length;
+      $("requestsCount").textContent = result.pendingRequests || 0;
+
+      const settings = result.settings || {};
+      $("siteName").value = settings.siteName || "TOFAS";
+      $("announcement").value = settings.announcement || "";
+      $("supportEmail").value = settings.supportEmail || "";
+      $("maintenanceMode").checked =
+        settings.maintenanceMode === true;
+
+      renderUsers();
+      $("usersNote").textContent = result.note || "";
+    } catch (error) {
+      $("usersList").textContent = error.message;
+      message(error.message, "error");
+    }
+  }
+
+  function renderUsers() {
+    const query = $("userSearch").value.trim().toLowerCase();
+
+    const filtered = users.filter(user =>
+      (user.email || "").toLowerCase().includes(query) ||
+      (user.displayName || "").toLowerCase().includes(query)
+    );
+
+    if (!filtered.length) {
+      $("usersList").innerHTML =
+        '<div class="empty">لا يوجد مستخدمون مطابقون.</div>';
+      return;
+    }
+
+    $("usersList").innerHTML = filtered.map(user => {
+      const email = escapeHTML(user.email || "بدون بريد");
+      const name = escapeHTML(user.displayName || "مستخدم");
+      const uid = escapeHTML(user.uid);
+
+      return `
+        <div class="user">
+          <div>
+            <div class="user-email">${email}</div>
+            <div class="muted">${name}</div>
+            <div class="status">
+              ${user.disabled ? "الحساب معطّل" : "الحساب نشط"}
+              · ${user.emailVerified ? "البريد مؤكد" : "البريد غير مؤكد"}
+            </div>
+          </div>
+          <div class="actions">
+            <button
+              class="${user.disabled ? "success" : "danger"}"
+              data-uid="${uid}"
+              data-disabled="${!user.disabled}"
+              data-action="status">
+              ${user.disabled ? "تفعيل" : "تعطيل"}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  $("usersList").addEventListener("click", async event => {
+    const button = event.target.closest("[data-action='status']");
+    if (!button) return;
+
+    const uid = button.dataset.uid;
+    const disabled = button.dataset.disabled === "true";
+
+    if (!confirm(disabled ? "هل تريد تعطيل هذا الحساب؟" : "هل تريد تفعيل هذا الحساب؟")) {
+      return;
+    }
+
+    button.disabled = true;
+
+    try {
+      await api("set-user-status", {uid, disabled});
+      message("تم تحديث حالة الحساب.");
+      await loadDashboard();
+    } catch (error) {
+      message(error.message, "error");
+      button.disabled = false;
+    }
+  });
+
+  $("loginBtn").addEventListener("click", async () => {
+    const email = $("email").value.trim();
+    const password = $("password").value;
+
+    if (!email || !password) {
+      return message("اكتب البريد الإلكتروني وكلمة المرور.", "error");
+    }
+
+    $("loginBtn").disabled = true;
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+    } catch (error) {
+      message("تعذّر تسجيل الدخول. راجع البيانات وحاول مرة أخرى.", "error");
+    } finally {
+      $("loginBtn").disabled = false;
+    }
+  });
+
+  $("logout").addEventListener("click", () => signOut(auth));
+
+  $("refreshUsers").addEventListener("click", loadDashboard);
+  $("userSearch").addEventListener("input", renderUsers);
+
+  $("saveSettings").addEventListener("click", async () => {
+    const settings = {
+      siteName: $("siteName").value.trim(),
+      announcement: $("announcement").value.trim(),
+      supportEmail: $("supportEmail").value.trim(),
+      maintenanceMode: $("maintenanceMode").checked
+    };
+
+    $("saveSettings").disabled = true;
+
+    try {
+      await api("save-settings", {settings});
+      message("تم حفظ الإعدادات بنجاح.");
+    } catch (error) {
+      message(error.message, "error");
+    } finally {
+      $("saveSettings").disabled = false;
+    }
+  });
+
+  onAuthStateChanged(auth, async user => {
+    if (!user) {
+      $("loginBox").classList.remove("hidden");
+      $("dashboard").classList.add("hidden");
+      $("logout").classList.add("hidden");
+      return;
+    }
+
+    $("loginBox").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
+    $("logout").classList.remove("hidden");
+
+    await loadDashboard();
+  });
+</script>
+</body>
+</html>
