@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080914">
+<title>TOFAS | طلبات النقاط</title>
+<style>
+:root{--bg:#080914;--panel:#111326;--line:#292b49;--purple:#9875ff;--cyan:#28d8ef;--muted:#a6a8c2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 85% 0,#24204a,transparent 35%),var(--bg);color:#f7f7ff;font-family:Arial,Tahoma,sans-serif}
+button{font:inherit}
+.wrap{max-width:950px;margin:auto;padding:18px 14px 45px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:25px}
+.logo{font-size:27px;font-weight:900;letter-spacing:3px;color:#a78bfa}
+.btn{border:0;border-radius:11px;padding:11px 15px;background:linear-gradient(100deg,#7652e8,#287fcb);color:white;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.secondary{background:#252740;border:1px solid #414363}
+.danger{background:#91364b}
+.success{background:#176c59}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.panel{background:#111326;border:1px solid var(--line);border-radius:17px;padding:18px;margin-bottom:16px}
+h1{font-size:27px;margin:0 0 8px}
+h2{font-size:18px;margin:0 0 14px}
+.muted{color:var(--muted);font-size:13px;line-height:1.8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{background:#090b19;border:1px solid var(--line);border-radius:13px;padding:16px}
+.number{font-size:27px;color:var(--cyan);font-weight:bold;margin-top:7px}
+.request{background:#090b19;border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.requestHead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.details{line-height:2;color:#d8d9e9;font-size:14px;margin:12px 0}
+.badge{font-size:12px;padding:6px 11px;border-radius:20px;background:#343653}
+.pending{background:#493c1e;color:#f5d995}
+.approved{background:#173c32;color:#75e4bb}
+.rejected{background:#48232e;color:#ff9caa}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{text-align:center;color:var(--muted);padding:25px}
+#message{padding:12px;border-radius:11px;margin:12px 0;line-height:1.7;display:none}
+#message.error{display:block;background:#421d2b;color:#ffb8c6}
+#message.ok{display:block;background:#123b32;color:#9df0d3}
+.hidden{display:none!important}
+footer{text-align:center;color:#73758f;font-size:12px;margin-top:25px}
+@media(max-width:550px){.panel{padding:14px}.wrap{padding:13px}.btn{padding:10px 12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <div class="logo">TOFAS</div>
+    <div class="muted">مراجعة طلبات شراء النقاط</div>
+  </div>
+  <a class="btn secondary" href="/admin.html">لوحة المالك</a>
+</header>
+
+<div id="message"></div>
+
+<section id="loginBox" class="panel hidden">
+  <h2>تسجيل الدخول مطلوب</h2>
+  <p class="muted">سجّل الدخول بحساب المالك المصرّح به.</p>
+  <a href="/admin.html" class="btn">الذهاب لتسجيل الدخول</a>
+</section>
+
+<main id="mainArea" class="hidden">
+
+  <section class="grid">
+    <div class="stat">
+      <div class="muted">كل الطلبات</div>
+      <div class="number" id="totalCount">0</div>
+    </div>
+    <div class="stat">
+      <div class="muted">قيد المراجعة</div>
+      <div class="number" id="pendingCount">0</div>
+    </div>
+    <div class="stat">
+      <div class="muted">تمت الموافقة</div>
+      <div class="number" id="approvedCount">0</div>
+    </div>
+    <div class="stat">
+      <div class="muted">مرفوضة</div>
+      <div class="number" id="rejectedCount">0</div>
+    </div>
+  </section>
+
+  <section class="panel" style="margin-top:16px">
+    <div class="requestHead">
+      <h2>طلبات المستخدمين</h2>
+      <button id="refreshBtn" class="btn secondary">تحديث الطلبات</button>
+    </div>
+    <p class="muted">راجع عملية الدفع قبل الموافقة على الطلب.</p>
+    <div id="requestsList">
+      <div class="empty">جاري تحميل الطلبات...</div>
+    </div>
+  </section>
+
+</main>
+
+<footer>TOFAS © 2026</footer>
+</div>
+
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+  getAuth,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBU52EQ3cXd5zjtem2ChucZpD1WBwqNgEo",
+  authDomain: "tofas-b8111.firebaseapp.com",
+  projectId: "tofas-b8111",
+  storageBucket: "tofas-b8111.firebasestorage.app",
+  messagingSenderId: "402135103355",
+  appId: "1:402135103355:web:ec6aa1540a080aacc5efde",
+  measurementId: "G-S4BPGY6PG3"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let requests = [];
+
+function showMessage(text, type = "ok") {
+  $("message").textContent = text;
+  $("message").className = type;
+}
+
+async function api(method = "GET", body = null) {
+  if (!currentUser) {
+    throw new Error("سجّل الدخول أولًا.");
+  }
+
+  const token = await currentUser.getIdToken();
+
+  const options = {
+    method,
+    headers: {
+      "Authorization": "Bearer " + token,
+      "Content-Type": "application/json"
+    },
+    cache: "no-store"
+  };
+
+  if (body) options.body = JSON.stringify(body);
+
+  const response = await fetch(
+    "/api/admin-credit-requests",
+    options
+  );
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || "حدث خطأ في الاتصال.");
+  }
+
+  return data;
+}
+
+function makeText(tag, className, value) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  element.textContent = value;
+  return element;
+}
+
+function renderRequests() {
+  $("totalCount").textContent = requests.length;
+  $("pendingCount").textContent =
+    requests.filter(r => r.status === "pending").length;
+  $("approvedCount").textContent =
+    requests.filter(r => r.status === "approved").length;
+  $("rejectedCount").textContent =
+    requests.filter(r => r.status === "rejected").length;
+
+  const container = $("requestsList");
+  container.replaceChildren();
+
+  if (!requests.length) {
+    container.appendChild(
+      makeText("div", "empty", "لا توجد طلبات حتى الآن.")
+    );
+    return;
+  }
+
+  requests.forEach(request => {
+    const card = document.createElement("div");
+    card.className = "request";
+
+    const head = document.createElement("div");
+    head.className = "requestHead";
+
+    const title = makeText(
+      "strong",
+      "",
+      request.planName || "طلب شراء نقاط"
+    );
+
+    const status = makeText(
+      "span",
+      "badge " +
+      (request.status === "approved" ? "approved" :
+       request.status === "rejected" ? "rejected" : "pending"),
+      request.status === "approved" ? "تمت الموافقة" :
+      request.status === "rejected" ? "مرفوض" :
+      "قيد المراجعة"
+    );
+
+    head.append(title, status);
+
+    const details = document.createElement("div");
+    details.className = "details";
+
+    const lines = [
+      "البريد: " + (request.email || "غير متوفر"),
+      "عدد النقاط: " + Number(request.credits || 0),
+      "السعر: " + Number(request.price || 0) + " جنيه",
+      "رقم الطلب: " + request.id,
+      "ملاحظة التحويل: " + (request.paymentNote || "لا توجد ملاحظة")
+    ];
+
+    lines.forEach(line => {
+      details.appendChild(makeText("div", "", line));
+    });
+
+    card.append(head, details);
+
+    if (request.status === "pending") {
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      const approve = makeText("button", "btn success", "موافقة وإضافة النقاط");
+      approve.type = "button";
+
+      const reject = makeText("button", "btn danger", "رفض الطلب");
+      reject.type = "button";
+
+      approve.onclick = () => processRequest(
+        request.id,
+        "approve",
+        approve,
+        "هل تأكدت من استلام المبلغ وتريد إضافة النقاط؟"
+      );
+
+      reject.onclick = () => processRequest(
+        request.id,
+        "reject",
+        reject,
+        "هل تريد رفض هذا الطلب؟"
+      );
+
+      actions.append(approve, reject);
+      card.appendChild(actions);
+    }
+
+    container.appendChild(card);
+  });
+}
+
+async function loadRequests() {
+  $("refreshBtn").disabled = true;
+
+  try {
+    const data = await api();
+    requests = data.requests || [];
+    renderRequests();
+    showMessage("تم تحديث الطلبات.");
+  } catch (error) {
+    showMessage(error.message, "error");
+  } finally {
+    $("refreshBtn").disabled = false;
+  }
+}
+
+async function processRequest(id, action, button, confirmation) {
+  if (!confirm(confirmation)) return;
+
+  button.disabled = true;
+
+  try {
+    const result = await api("POST", {
+      action,
+      requestId: id
+    });
+
+    if (action === "approve") {
+      showMessage(
+        "تمت الموافقة وإضافة " +
+        result.creditsAdded +
+        " نقطة إلى رصيد المستخدم."
+      );
+    } else {
+      showMessage("تم رفض الطلب.");
+    }
+
+    await loadRequests();
+
+  } catch (error) {
+    showMessage(error.message, "error");
+    button.disabled = false;
+  }
+}
+
+$("refreshBtn").onclick = loadRequests;
+
+onAuthStateChanged(auth, async user => {
+  currentUser = user;
+
+  $("loginBox").classList.toggle("hidden", !!user);
+  $("mainArea").classList.toggle("hidden", !user);
+
+  if (user) {
+    try {
+      await loadRequests();
+    } catch (error) {
+      showMessage(error.message, "error");
+    }
+  }
+});
+</script>
+</body>
+</html>
