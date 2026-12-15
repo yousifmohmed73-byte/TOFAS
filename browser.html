@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOFAS Browser</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b16;color:white;font-family:Arial}
+header{height:60px;padding:12px 16px;background:#10152a;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:bold;color:#00dcff}
+button{border:0;border-radius:10px;padding:11px 14px;background:linear-gradient(100deg,#7c3aed,#0891b2);color:white;font-weight:bold}
+input{background:#11182b;color:white;border:1px solid #34345b;border-radius:10px;padding:12px;min-width:0}
+.toolbar{display:flex;gap:7px;padding:10px;background:#0d1222}
+.toolbar input{flex:1}
+#browser{height:calc(100dvh - 115px);position:relative;background:white}
+iframe{width:100%;height:100%;border:0;background:white}
+#notice{position:absolute;inset:0;background:#10152a;color:#ddd;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+.panel{position:absolute;right:12px;bottom:12px;width:min(370px,calc(100% - 24px));height:350px;max-height:75%;background:#111629;border:1px solid #6941c6;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 25px #7c3aed55}
+.panel.min{height:48px}
+.panel.closed{display:none}
+.panelHead{padding:12px;background:#191d38;display:flex;justify-content:space-between;align-items:center;cursor:move;touch-action:none}
+.panelHead strong{color:#00dcff}
+.panelHead button{padding:6px 10px;background:#292d4b}
+.messages{flex:1;overflow:auto;padding:12px}
+.msg{padding:11px;border-radius:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:9px}
+.bot{background:#202744}
+.user{background:#3c2672}
+.status{font-size:12px;color:#aab2d0;padding:5px 12px}
+.composer{padding:9px;display:flex;gap:6px;border-top:1px solid #292d4b}
+.composer input{flex:1;width:40px}
+.upload{padding:10px;background:#252945;border-radius:10px;font-size:13px}
+.upload input{display:none}
+#reopen{position:absolute;right:12px;bottom:12px;display:none}
+@media(max-width:600px){.panel{height:320px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">TOFAS</div>
+ <button onclick="location.href='index.html'">الرئيسية</button>
+</header>
+
+<div class="toolbar">
+ <input id="url" placeholder="اكتب رابط الموقع">
+ <button id="open">فتح</button>
+ <button id="external">خارجي</button>
+</div>
+
+<div id="browser">
+ <iframe id="frame" title="متصفح TOFAS"></iframe>
+ <div id="notice">
+  <div>
+   <h2>مرحباً بك في TOFAS</h2>
+   <p>اكتب رابط الموقع واضغط فتح.</p>
+   <p>إذا لم يظهر الموقع، جرّب زر «خارجي».</p>
+  </div>
+ </div>
+
+ <section class="panel" id="panel">
+  <div class="panelHead" id="drag">
+   <strong>✦ مساعد TOFAS</strong>
+   <div>
+    <button id="minimize">−</button>
+    <button id="close">×</button>
+   </div>
+  </div>
+  <div class="messages" id="messages">
+   <div class="msg bot">أهلاً بك! ارفع صورة السؤال وسأحاول قراءتها وحلها بالترتيب.</div>
+  </div>
+  <div class="status" id="status">جاري التحقق من تسجيل الدخول...</div>
+  <div class="composer">
+   <label class="upload">📷 صورة
+    <input id="image" type="file" accept="image/png,image/jpeg,image/webp">
+   </label>
+   <input id="question" placeholder="اكتب سؤالك">
+   <button id="send">إرسال</button>
+  </div>
+ </section>
+ <button id="reopen">✦ المساعد</button>
+</div>
+
+<script type="module">
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+ getAuth,onAuthStateChanged
+}
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyBU52EQ3cXd5zjtem2ChucZpD1WBwqNgEo",
+ authDomain: "tofas-b8111.firebaseapp.com",
+ projectId: "tofas-b8111",
+ storageBucket: "tofas-b8111.firebasestorage.app",
+ messagingSenderId: "402135103355",
+ appId: "1:402135103355:web:ec6aa1540a080aacc5efde",
+ measurementId: "G-S4BPGY6PG3"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const $=id=>document.getElementById(id);
+
+let currentUser=null;
+
+onAuthStateChanged(auth,user=>{
+ currentUser=user;
+ if(!user){
+  $("status").textContent="يجب تسجيل الدخول أولاً";
+  setTimeout(()=>location.href="index.html",1200);
+ }else{
+  $("status").textContent="تم تسجيل الدخول بنجاح";
+ }
+});
+
+function addMessage(text,type){
+ const el=document.createElement("div");
+ el.className="msg "+type;
+ el.textContent=text;
+ $("messages").appendChild(el);
+ $("messages").scrollTop=$("messages").scrollHeight;
+}
+
+function getUrl(){
+ let value=$("url").value.trim();
+ if(!value)return null;
+ if(!/^https?:\/\//i.test(value))value="https://"+value;
+ try{
+  const u=new URL(value);
+  if(!["http:","https:"].includes(u.protocol))return null;
+  return u.href;
+ }catch{return null}
+}
+
+$("open").onclick=()=>{
+ const url=getUrl();
+ if(!url)return alert("اكتب رابطاً صحيحاً");
+ $("frame").src=url;
+ $("notice").style.display="none";
+};
+
+$("external").onclick=()=>{
+ const url=getUrl();
+ if(!url)return alert("اكتب رابطاً صحيحاً");
+ window.open(url,"_blank","noopener,noreferrer");
+};
+
+$("minimize").onclick=()=> $("panel").classList.toggle("min");
+
+$("close").onclick=()=>{
+ $("panel").classList.add("closed");
+ $("reopen").style.display="block";
+};
+
+$("reopen").onclick=()=>{
+ $("panel").classList.remove("closed");
+ $("reopen").style.display="none";
+};
+
+async function sendText(){
+ const text=$("question").value.trim();
+ if(!text)return;
+ if(!currentUser)return alert("سجّل الدخول أولاً");
+
+ $("question").value="";
+ addMessage(text,"user");
+ $("status").textContent="جاري إرسال السؤال...";
+
+ try{
+  const token=await currentUser.getIdToken();
+  const response=await fetch("/api/assistant",{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "Authorization":"Bearer "+token
+   },
+   body:JSON.stringify({
+    messages:[{role:"user",content:text}]
+   })
+  });
+
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"حدث خطأ");
+  addMessage(data.answer||"لم يصل رد","bot");
+  $("status").textContent="تم";
+ }catch(error){
+  addMessage(error.message||"تعذر الاتصال","bot");
+  $("status").textContent="حدث خطأ";
+ }
+}
+
+$("send").onclick=sendText;
+$("question").addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendText();
+});
+
+$("image").onchange=async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ if(!currentUser){
+  alert("سجّل الدخول أولاً");
+  return;
+ }
+ if(file.size>5*1024*1024){
+  alert("حجم الصورة أكبر من 5 ميجابايت");
+  e.target.value="";
+  return;
+ }
+
+ $("status").textContent="جاري تحليل الصورة...";
+
+ try{
+  const imageData=await new Promise((resolve,reject)=>{
+   const reader=new FileReader();
+   reader.onload=()=>resolve(reader.result);
+   reader.onerror=reject;
+   reader.readAsDataURL(file);
+  });
+
+  addMessage("صورة: "+file.name,"user");
+
+  const token=await currentUser.getIdToken();
+  const response=await fetch("/api/analyze",{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "Authorization":"Bearer "+token
+   },
+   body:JSON.stringify({imageData})
+  });
+
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"فشل التحليل");
+
+  addMessage(data.answer||"لم أتمكن من قراءة الصورة","bot");
+  $("status").textContent="انتهى التحليل";
+ }catch(error){
+  addMessage(error.message||"حدث خطأ","bot");
+  $("status").textContent="تعذر التحليل";
+ }
+ e.target.value="";
+};
+
+// تحريك نافذة المساعد
+let moving=false,startX=0,startY=0,left=0,top=0;
+const drag=$("drag");
+
+drag.addEventListener("pointerdown",e=>{
+ if(e.target.tagName==="BUTTON")return;
+ moving=true;
+ const rect=$("panel").getBoundingClientRect();
+ const parent=$("browser").getBoundingClientRect();
+ left=rect.left-parent.left;
+ top=rect.top-parent.top;
+ startX=e.clientX;
+ startY=e.clientY;
+ drag.setPointerCapture(e.pointerId);
+});
+
+drag.addEventListener("pointermove",e=>{
+ if(!moving)return;
+ const parent=$("browser");
+ const panel=$("panel");
+ const x=Math.max(0,Math.min(parent.clientWidth-panel.offsetWidth,left+e.clientX-startX));
+ const y=Math.max(0,Math.min(parent.clientHeight-panel.offsetHeight,top+e.clientY-startY));
+ panel.style.right="auto";
+ panel.style.bottom="auto";
+ panel.style.left=x+"px";
+ panel.style.top=y+"px";
+});
+
+drag.addEventListener("pointerup",()=>moving=false);
+drag.addEventListener("pointercancel",()=>moving=false);
+</script>
+</body>
+</html>
