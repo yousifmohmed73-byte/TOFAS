@@ -42,11 +42,7 @@ async function authenticate(req) {
     header.slice(7)
   );
 
-  if (!user.email_verified) {
-    const error = new Error("أكد بريدك الإلكتروني أولًا.");
-    error.status = 403;
-    throw error;
-  }
+  // لا نشترط تأكيد البريد الإلكتروني
 
   return { user, db };
 }
