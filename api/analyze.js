@@ -1,6 +1,4 @@
 
-import OpenAI from "openai";
-
 import {
   initializeApp,
   getApps,
@@ -81,31 +79,24 @@ export default async function handler(req, res) {
       });
     }
 
-    if (!process.env.AI_GATEWAY_API_KEY) {
+    const apiKey = process.env.GEMINI_API_KEY;
+
+    if (!apiKey) {
       return res.status(503).json({
-        error: "خدمة الذكاء الاصطناعي لم يتم إعدادها بعد."
+        error: "مفتاح Gemini غير موجود في إعدادات الموقع."
       });
     }
 
-    const client = new OpenAI({
-      apiKey: process.env.AI_GATEWAY_API_KEY,
-      baseURL: "https://ai-gateway.vercel.sh/v1"
-    });
+    const model =
+      process.env.TOFAS_VISION_MODEL ||
+      "gemini-3.5-flash-lite";
 
     const context =
       typeof pageContext === "string"
         ? pageContext.slice(0, 5000)
         : "";
 
-    const completion = await client.chat.completions.create({
-      model:
-        process.env.TOFAS_VISION_MODEL ||
-        "openai/gpt-4.1-mini",
-
-      messages: [
-        {
-          role: "system",
-          content: `
+    const prompt = `
 أنت محرك فحص الأسئلة في TOFAS.
 
 مهمتك:
@@ -120,43 +111,74 @@ export default async function handler(req, res) {
 9. أجب باللغة العربية، إلا إذا طلب المستخدم لغة أخرى.
 10. لا تدّعِ أنك قرأت محتوى غير ظاهر في الصورة.
 
-أعد النتيجة بشكل منظم وسهل القراءة.
-          `.trim()
-        },
-        {
-          role: "user",
-          content: [
-            {
-              type: "text",
-              text:
-                "افحص الصفحة وحل الأسئلة الظاهرة بالترتيب.\n" +
-                (context
-                  ? "معلومات إضافية عن الصفحة:\n" + context
-                  : "")
-            },
-            {
-              type: "image_url",
-              image_url: {
-                url: imageData,
-                detail: "high"
-              }
-            }
-          ]
-        }
-      ],
-      max_tokens: 3000
-    });
+${context ? "معلومات إضافية عن الصفحة:\n" + context : ""}
 
-    const answer =
-      completion.choices?.[0]?.message?.content;
+افحص الصورة وحل الأسئلة الظاهرة بالترتيب.
+أعد النتيجة بشكل منظم وسهل القراءة.
+    `.trim();
+
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify({
+          contents: [
+            {
+              role: "user",
+              parts: [
+                {
+                  text: prompt
+                },
+                {
+                  inline_data: {
+                    mime_type: mimeType,
+                    data: base64
+                  }
+                }
+              ]
+            }
+          ],
+          generationConfig: {
+            temperature: 0.2,
+            maxOutputTokens: 3000
+          }
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      console.error(
+        "Gemini image API error:",
+        response.status,
+        result?.error?.message || "Unknown error"
+      );
+
+      return res.status(
+        response.status === 429 ? 503 : 502
+      ).json({
+        error:
+          response.status === 429
+            ? "وصلنا إلى حد الاستخدام الحالي. حاول لاحقًا."
+            : "تعذر فحص الصورة. حاول مرة أخرى."
+      });
+    }
+
+    const answer = result.candidates?.[0]?.content?.parts
+      ?.map(part => part.text || "")
+      .join("")
+      .trim();
 
     return res.status(200).json({
       success: true,
       uid: decoded.uid,
-      answer:
-        typeof answer === "string" && answer.trim()
-          ? answer
-          : "لم أتمكن من استخراج إجابة من الصورة."
+      answer: answer ||
+        "لم أتمكن من استخراج إجابة من الصورة."
     });
 
   } catch (error) {
