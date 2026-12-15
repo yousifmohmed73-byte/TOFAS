@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Temporary secure baseline: deny all client access until the app's
+    // data model and server-side operations are implemented and tested.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
