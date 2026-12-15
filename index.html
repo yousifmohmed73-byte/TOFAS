@@ -52,6 +52,7 @@ footer{text-align:center;color:#73758f;font-size:12px;margin-top:30px}
   <div class="logo">TOFAS</div>
   <div id="headerActions" class="top-actions">
     <div class="tag">AI BROWSER ASSISTANT</div>
+    <a class="btn" href="/browser.html">فتح المتصفح</a>
     <a id="adminLink" class="btn hidden" href="/admin.html">لوحة التحكم</a>
   </div>
 </header>
@@ -89,6 +90,7 @@ footer{text-align:center;color:#73758f;font-size:12px;margin-top:30px}
       <div id="userEmail" class="muted"></div>
     </div>
     <div class="top-actions">
+      <a class="btn" href="/browser.html">فتح المتصفح</a>
       <a id="adminLinkInside" class="btn hidden" href="/admin.html">لوحة التحكم</a>
       <button id="logoutBtn" class="btn secondary">تسجيل الخروج</button>
     </div>
@@ -106,12 +108,12 @@ footer{text-align:center;color:#73758f;font-size:12px;margin-top:30px}
   <p id="chatMsg" class="msg"></p>
 
   <div class="notice">
-    يمكنك سؤال المساعد عن أي موضوع نصي. قراءة محتوى المواقع الأخرى تلقائيًا والكرة العائمة تحتاجان إلى بناء متصفح TOFAS أو إضافة متصفح مستقلة.
+    متصفح TOFAS يتيح فتح المواقع ومحاولة مساعدتك في الأسئلة. بعض المواقع تمنع العرض داخل المتصفح، وفي هذه الحالة استخدم زر الفتح الخارجي أو ارفع صورة للسؤال.
   </div>
 
   <hr style="border-color:#292b49;margin:22px 0">
 
-  <h2>فتح موقع</h2>
+  <h2>فتح موقع خارجي</h2>
   <input id="pageUrl" class="field" type="url" placeholder="https://example.com">
   <button id="openBtn" class="btn full">فتح الموقع في علامة جديدة</button>
   <p id="launchMsg" class="msg"></p>
@@ -163,7 +165,6 @@ function friendlyError(error) {
   return errors[error.code] || "حدث خطأ. حاول مرة أخرى.";
 }
 
-// إنشاء حساب والدخول مباشرة دون تأكيد البريد
 $("registerBtn").onclick = async () => {
   const name = $("regName").value.trim();
   const email = $("regEmail").value.trim();
@@ -194,7 +195,6 @@ $("registerBtn").onclick = async () => {
   }
 };
 
-// تسجيل الدخول دون شرط تأكيد البريد
 $("loginBtn").onclick = async () => {
   $("loginBtn").disabled = true;
 
@@ -213,7 +213,6 @@ $("loginBtn").onclick = async () => {
   }
 };
 
-// استعادة كلمة المرور
 $("resetBtn").onclick = async () => {
   const email = $("loginEmail").value.trim();
 
@@ -231,17 +230,37 @@ $("resetBtn").onclick = async () => {
 
 $("logoutBtn").onclick = () => signOut(auth);
 
-// عرض الواجهة بعد تسجيل الدخول
-onAuthStateChanged(auth, user => {
+onAuthStateChanged(auth, async user => {
   const loggedIn = !!user;
 
   $("authArea").classList.toggle("hidden", loggedIn);
   $("appArea").classList.toggle("hidden", !loggedIn);
-  $("adminLink").classList.toggle("hidden", !loggedIn);
-  $("adminLinkInside").classList.toggle("hidden", !loggedIn);
+
+  $("adminLink").classList.add("hidden");
+  $("adminLinkInside").classList.add("hidden");
 
   if (loggedIn) {
     $("userEmail").textContent = user.email || "";
+
+    // التحقق من صلاحية المالك قبل إظهار روابط لوحة التحكم
+    try {
+      const token = await user.getIdToken();
+
+      const response = await fetch("/api/admin", {
+        method: "GET",
+        headers: {
+          "Authorization": "Bearer " + token
+        },
+        cache: "no-store"
+      });
+
+      if (response.ok && auth.currentUser?.uid === user.uid) {
+        $("adminLink").classList.remove("hidden");
+        $("adminLinkInside").classList.remove("hidden");
+      }
+    } catch (error) {
+      console.error("Admin check failed:", error);
+    }
   } else {
     conversation = [];
   }
@@ -258,7 +277,6 @@ function addBubble(text, type) {
 
 let conversation = [];
 
-// إرسال السؤال للمساعد
 async function sendQuestion() {
   const user = auth.currentUser;
   const question = $("question").value.trim();
@@ -327,7 +345,6 @@ $("question").addEventListener("keydown", event => {
   }
 });
 
-// فتح موقع
 $("openBtn").onclick = () => {
   let value = $("pageUrl").value.trim();
 
