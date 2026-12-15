@@ -1,10 +1,10 @@
 
-import OpenAI from "openai";
 import {
   initializeApp,
   getApps,
   cert
 } from "firebase-admin/app";
+
 import { getAuth } from "firebase-admin/auth";
 
 function getFirebaseAdmin() {
@@ -48,7 +48,7 @@ export default async function handler(req, res) {
       });
     }
 
-    const decoded = await getAuth().verifyIdToken(idToken);
+    await getAuth().verifyIdToken(idToken);
 
     const { messages } = req.body || {};
 
@@ -75,44 +75,73 @@ export default async function handler(req, res) {
       }
 
       return {
-        role: item.role,
-        content: item.content
+        role: item.role === "assistant" ? "model" : "user",
+        parts: [{ text: item.content }]
       };
     });
 
-    if (!process.env.AI_GATEWAY_API_KEY) {
+    const apiKey = process.env.GEMINI_API_KEY;
+
+    if (!apiKey) {
       return res.status(503).json({
-        error: "خدمة الذكاء الاصطناعي لم يتم إعدادها بعد."
+        error: "مفتاح Gemini غير موجود في إعدادات الموقع."
       });
     }
 
-    const client = new OpenAI({
-      apiKey: process.env.AI_GATEWAY_API_KEY,
-      baseURL: "https://ai-gateway.vercel.sh/v1"
-    });
+    const model =
+      process.env.GEMINI_MODEL ||
+      "gemini-3.5-flash-lite";
 
-    const completion = await client.chat.completions.create({
-      model:
-        process.env.AI_GATEWAY_MODEL ||
-        "openai/gpt-4.1-mini",
-      messages: [
-        {
-          role: "system",
-          content:
-            "أنت مساعد TOFAS الذكي. أجب باللغة التي يستخدمها الشخص، وكن واضحًا ودقيقًا ومفيدًا."
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
         },
-        ...safeMessages
-      ]
-    });
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{
+              text:
+                "أنت مساعد TOFAS الذكي. أجب باللغة التي يستخدمها الشخص، وكن واضحًا ودقيقًا ومفيدًا. اجعل إجاباتك مباشرة وسهلة الفهم."
+            }]
+          },
+          contents: safeMessages,
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 2048
+          }
+        })
+      }
+    );
 
-    const answer =
-      completion.choices?.[0]?.message?.content;
+    const result = await response.json();
+
+    if (!response.ok) {
+      console.error(
+        "Gemini API error:",
+        response.status,
+        result?.error?.message || "Unknown error"
+      );
+
+      return res.status(
+        response.status === 429 ? 503 : 502
+      ).json({
+        error:
+          response.status === 429
+            ? "وصلنا إلى حد الاستخدام الحالي. حاول لاحقًا."
+            : "تعذر الاتصال بخدمة الذكاء الاصطناعي."
+      });
+    }
+
+    const answer = result.candidates?.[0]?.content?.parts
+      ?.map(part => part.text || "")
+      .join("")
+      .trim();
 
     return res.status(200).json({
-      answer:
-        typeof answer === "string"
-          ? answer
-          : "لم أتمكن من تكوين إجابة."
+      answer: answer || "لم أتمكن من تكوين إجابة."
     });
 
   } catch (error) {
