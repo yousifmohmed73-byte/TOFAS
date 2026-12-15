@@ -6,7 +6,10 @@ import {
 } from "firebase-admin/app";
 
 import { getAuth } from "firebase-admin/auth";
-import { getFirestore, FieldValue } from "firebase-admin/firestore";
+import {
+  getFirestore,
+  FieldValue
+} from "firebase-admin/firestore";
 
 function getServices() {
   if (!getApps().length) {
@@ -42,11 +45,7 @@ async function verifyUser(req) {
     header.slice(7)
   );
 
-  if (!decoded.email_verified) {
-    const error = new Error("أكد بريدك الإلكتروني أولًا.");
-    error.status = 403;
-    throw error;
-  }
+  // لا نشترط تأكيد البريد الإلكتروني
 
   return { decoded, db, auth };
 }
@@ -79,7 +78,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { decoded, db } = await verifyUser(req);
+    const { decoded, db, auth } = await verifyUser(req);
 
     const userRef = db
       .collection("users")
@@ -143,7 +142,7 @@ export default async function handler(req, res) {
       });
     }
 
-    const target = await getAuth().getUser(uid);
+    const target = await auth.getUser(uid);
 
     await db.collection("users").doc(uid).set({
       uid,
