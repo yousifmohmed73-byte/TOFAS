@@ -20,7 +20,7 @@ h3{font-size:16px;margin:0 0 12px}
 .muted{color:var(--muted);font-size:13px;line-height:1.8}
 .field{width:100%;padding:12px;margin:7px 0;border:1px solid #343653;background:#090b19;border-radius:11px;color:white;outline:none}
 .field:focus{border-color:var(--purple)}
-.btn{border:0;border-radius:11px;padding:11px 15px;background:linear-gradient(100deg,#7652e8,#287fcb);color:white;font-weight:bold;cursor:pointer}
+.btn{border:0;border-radius:11px;padding:11px 15px;background:linear-gradient(100deg,#7652e8,#287fcb);color:white;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block}
 .secondary{background:#252740;border:1px solid #414363}
 .danger{background:#91364b}
 .success{background:#176c59}
@@ -56,6 +56,7 @@ footer{text-align:center;color:#73758f;font-size:12px;margin-top:25px}
   </div>
   <div class="row">
     <a class="btn secondary" href="/index.html" style="text-decoration:none">الرئيسية</a>
+    <a class="btn" href="/credit-requests-admin.html" style="text-decoration:none">طلبات شراء النقاط</a>
     <button id="logout" class="btn danger hidden">خروج</button>
   </div>
 </header>
@@ -519,3 +520,4 @@ onAuthStateChanged(auth, async user => {
 </script>
 </body>
 </html>
+oo
