@@ -1,0 +1,333 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080914">
+<title>TOFAS | شراء النقاط</title>
+<style>
+:root{--bg:#080914;--panel:#111326;--line:#292b49;--purple:#9875ff;--cyan:#28d8ef;--muted:#a6a8c2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 85% 0,#24204a,transparent 35%),var(--bg);color:#f7f7ff;font-family:Arial,Tahoma,sans-serif}
+button,input,textarea{font:inherit}
+.wrap{max-width:950px;margin:auto;padding:20px 15px 50px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:30px}
+.logo{font-size:27px;font-weight:900;letter-spacing:3px;background:linear-gradient(90deg,var(--cyan),var(--purple));-webkit-background-clip:text;color:transparent}
+.btn{border:0;border-radius:12px;padding:12px 17px;background:linear-gradient(100deg,#7652e8,#287fcb);color:white;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.secondary{background:#252740;border:1px solid #414363}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.hero{text-align:center;margin:35px 0}
+h1{font-size:clamp(28px,6vw,42px);margin:0 0 12px}
+.gradient{background:linear-gradient(90deg,var(--cyan),#b59aff);-webkit-background-clip:text;color:transparent}
+.muted{color:var(--muted);font-size:13px;line-height:1.8}
+.card{background:#111326ee;border:1px solid var(--line);border-radius:19px;padding:20px;margin-bottom:16px}
+.balance{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.balance strong{font-size:28px;color:var(--cyan)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.plan{border:1px solid #343653;border-radius:16px;padding:18px;background:#0c0e1d;display:flex;flex-direction:column;gap:10px}
+.plan.selected{border-color:var(--cyan);box-shadow:0 0 0 1px #28d8ef55}
+.plan h3{margin:0;font-size:19px}
+.price{font-size:25px;font-weight:bold;color:#c4adff}
+.credits{color:var(--cyan);font-weight:bold}
+.field{width:100%;padding:14px;margin:7px 0;border:1px solid #343653;background:#090b19;border-radius:12px;color:white;outline:none}
+.field:focus{border-color:var(--purple)}
+textarea.field{min-height:95px;resize:vertical}
+.msg{color:var(--cyan);font-size:13px;line-height:1.8;min-height:22px}
+.request{border:1px solid #343653;border-radius:13px;padding:14px;margin:10px 0;background:#0c0e1d}
+.status{display:inline-block;padding:5px 10px;border-radius:20px;font-size:12px;background:#343653}
+.pending{color:#f5d995;background:#493c1e}
+.approved{color:#75e4bb;background:#173c32}
+.rejected{color:#ff9caa;background:#48232e}
+.hidden{display:none!important}
+footer{text-align:center;color:#73758f;font-size:12px;margin-top:30px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.card{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo">TOFAS</div>
+  <a href="/" class="btn secondary">العودة للرئيسية</a>
+</header>
+
+<section class="hero">
+  <h1>اشحن <span class="gradient">نقاطك</span></h1>
+  <p class="muted">اختر الباقة المناسبة وأرسل طلب الشراء لمراجعته.</p>
+</section>
+
+<section id="loginBox" class="card hidden">
+  <h2>تسجيل الدخول مطلوب</h2>
+  <p class="muted">يجب تسجيل الدخول إلى حساب TOFAS قبل شراء النقاط.</p>
+  <a href="/" class="btn">تسجيل الدخول</a>
+</section>
+
+<div id="mainArea" class="hidden">
+
+  <section class="card balance">
+    <div>
+      <div class="muted">رصيدك الحالي</div>
+      <strong id="balance">0 نقطة</strong>
+    </div>
+    <button id="refreshBtn" class="btn secondary">تحديث البيانات</button>
+  </section>
+
+  <section class="card">
+    <h2>الباقات المتاحة</h2>
+    <p class="muted">اختر باقة لعرض تفاصيلها وإرسال طلب الشراء.</p>
+    <div id="plans" class="grid">
+      <p class="muted">جاري تحميل الباقات...</p>
+    </div>
+  </section>
+
+  <section id="orderBox" class="card hidden">
+    <h2>إرسال طلب الشراء</h2>
+    <div id="selectedPlan" class="muted"></div>
+    <label for="paymentNote" class="muted">ملاحظة التحويل أو رقم العملية (اختياري)</label>
+    <textarea id="paymentNote" class="field" maxlength="500" placeholder="اكتب رقم العملية أو أي تفاصيل تساعد المالك في مراجعة الدفع..."></textarea>
+    <button id="submitBtn" class="btn">إرسال طلب الشراء</button>
+    <p id="orderMsg" class="msg"></p>
+  </section>
+
+  <section class="card">
+    <h2>طلباتي السابقة</h2>
+    <div id="history">
+      <p class="muted">جاري تحميل الطلبات...</p>
+    </div>
+  </section>
+
+</div>
+
+<p id="pageMsg" class="msg"></p>
+<footer>TOFAS © 2026</footer>
+</div>
+
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+  getAuth,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBU52EQ3cXd5zjtem2ChucZpD1WBwqNgEo",
+  authDomain: "tofas-b8111.firebaseapp.com",
+  projectId: "tofas-b8111",
+  storageBucket: "tofas-b8111.firebasestorage.app",
+  messagingSenderId: "402135103355",
+  appId: "1:402135103355:web:ec6aa1540a080aacc5efde",
+  measurementId: "G-S4BPGY6PG3"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let selectedPlan = null;
+let plans = [];
+
+function showMessage(id, text) {
+  $(id).textContent = text;
+}
+
+async function api(path, options = {}) {
+  if (!currentUser) throw new Error("سجّل الدخول أولًا.");
+
+  const token = await currentUser.getIdToken();
+
+  const response = await fetch(path, {
+    ...options,
+    headers: {
+      ...(options.headers || {}),
+      "Authorization": "Bearer " + token,
+      ...(options.body ? {"Content-Type":"application/json"} : {})
+    },
+    cache: "no-store"
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || "حدث خطأ أثناء الاتصال.");
+  }
+
+  return data;
+}
+
+function renderPlans() {
+  const container = $("plans");
+  container.replaceChildren();
+
+  if (!plans.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "لا توجد باقات مدفوعة متاحة حاليًا.";
+    container.appendChild(empty);
+    return;
+  }
+
+  plans.forEach(plan => {
+    const card = document.createElement("div");
+    card.className = "plan" +
+      (selectedPlan?.id === plan.id ? " selected" : "");
+
+    const name = document.createElement("h3");
+    name.textContent = plan.name || "باقة نقاط";
+
+    const credits = document.createElement("div");
+    credits.className = "credits";
+    credits.textContent = Number(plan.credits) + " نقطة";
+
+    const price = document.createElement("div");
+    price.className = "price";
+    price.textContent = Number(plan.price) + " جنيه";
+
+    const description = document.createElement("p");
+    description.className = "muted";
+    description.textContent = plan.description || "باقة نقاط TOFAS.";
+
+    const duration = document.createElement("p");
+    duration.className = "muted";
+    duration.textContent =
+      "مدة الباقة: " + Number(plan.durationDays || 0) + " يوم";
+
+    const choose = document.createElement("button");
+    choose.className = "btn";
+    choose.textContent =
+      selectedPlan?.id === plan.id ? "تم اختيار الباقة" : "اختيار الباقة";
+
+    choose.onclick = () => {
+      selectedPlan = plan;
+      $("orderBox").classList.remove("hidden");
+      $("selectedPlan").textContent =
+        plan.name + " — " + plan.credits + " نقطة — " +
+        plan.price + " جنيه";
+      renderPlans();
+      $("orderBox").scrollIntoView({behavior:"smooth"});
+    };
+
+    card.append(name, credits, price, description, duration, choose);
+    container.appendChild(card);
+  });
+}
+
+function renderHistory(requests) {
+  const container = $("history");
+  container.replaceChildren();
+
+  if (!requests.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "لم ترسل أي طلب شراء حتى الآن.";
+    container.appendChild(empty);
+    return;
+  }
+
+  requests.forEach(request => {
+    const card = document.createElement("div");
+    card.className = "request";
+
+    const title = document.createElement("strong");
+    title.textContent = request.planName || "طلب شراء نقاط";
+
+    const details = document.createElement("p");
+    details.className = "muted";
+    details.textContent =
+      Number(request.credits || 0) + " نقطة — " +
+      Number(request.price || 0) + " جنيه";
+
+    const status = document.createElement("span");
+    status.className = "status " +
+      (request.status === "approved" ? "approved" :
+       request.status === "rejected" ? "rejected" : "pending");
+
+    status.textContent =
+      request.status === "approved" ? "تمت الموافقة" :
+      request.status === "rejected" ? "مرفوض" :
+      "قيد المراجعة";
+
+    card.append(title, details, status);
+    container.appendChild(card);
+  });
+}
+
+async function loadData() {
+  showMessage("pageMsg", "جاري تحميل بياناتك...");
+
+  try {
+    const [profileData, plansData, requestsData] = await Promise.all([
+      api("/api/user"),
+      api("/api/plans"),
+      api("/api/credit-requests")
+    ]);
+
+    $("balance").textContent =
+      Number(profileData.profile?.credits || 0) + " نقطة";
+
+    plans = (plansData.plans || []).filter(
+      plan => plan.active === true && plan.type === "paid"
+    );
+
+    renderPlans();
+    renderHistory(requestsData.requests || []);
+    showMessage("pageMsg", "");
+
+  } catch (error) {
+    showMessage("pageMsg", error.message);
+  }
+}
+
+$("submitBtn").onclick = async () => {
+  if (!selectedPlan) {
+    return showMessage("orderMsg", "اختر باقة أولًا.");
+  }
+
+  $("submitBtn").disabled = true;
+  showMessage("orderMsg", "جاري إرسال طلبك...");
+
+  try {
+    const result = await api("/api/credit-requests", {
+      method: "POST",
+      body: JSON.stringify({
+        planId: selectedPlan.id,
+        paymentNote: $("paymentNote").value.trim()
+      })
+    });
+
+    showMessage(
+      "orderMsg",
+      result.message || "تم إرسال الطلب بنجاح."
+    );
+
+    $("paymentNote").value = "";
+    selectedPlan = null;
+    $("orderBox").classList.add("hidden");
+
+    await loadData();
+
+  } catch (error) {
+    showMessage("orderMsg", error.message);
+  } finally {
+    $("submitBtn").disabled = false;
+  }
+};
+
+$("refreshBtn").onclick = loadData;
+
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+
+  $("loginBox").classList.toggle("hidden", !!user);
+  $("mainArea").classList.toggle("hidden", !user);
+
+  if (user) {
+    loadData();
+  }
+});
+</script>
+</body>
+</html>
