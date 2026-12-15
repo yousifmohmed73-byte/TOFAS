@@ -48,11 +48,7 @@ async function requireOwner(req) {
     throw error;
   }
 
-  if (!decoded.email_verified) {
-    const error = new Error("يجب تأكيد البريد الإلكتروني.");
-    error.status = 403;
-    throw error;
-  }
+  // لا نشترط تأكيد البريد الإلكتروني
 
   return adminServices();
 }
