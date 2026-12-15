@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080914">
+<title>TOFAS — مساعدك الذكي</title>
+<style>
+:root{color-scheme:dark;--bg:#080914;--panel:#111326;--line:#292b49;--purple:#9875ff;--cyan:#28d8ef;--muted:#a6a8c2}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 85% 0,#24204a 0,transparent 34%),var(--bg);color:#f7f7ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;min-height:100vh}
+.wrap{max-width:1000px;margin:auto;padding:24px 16px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:42px}
+.brand{font-size:25px;font-weight:900;letter-spacing:2px;background:linear-gradient(90deg,var(--cyan),var(--purple));-webkit-background-clip:text;color:transparent}
+.pill{border:1px solid var(--line);border-radius:30px;padding:8px 12px;color:var(--muted);font-size:12px}
+.hero{text-align:center;margin:32px auto 26px}
+.orb{width:82px;height:82px;margin:0 auto 20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#b9a6ff 8%,#8c62ff 32%,#172b69 67%,#08111f 100%);box-shadow:0 0 25px #8c62ff99,0 0 65px #28d8ef44;position:relative}
+.orb:after{content:"";position:absolute;inset:-8px;border:1px solid #9c7cff88;border-radius:50%}
+h1{font-size:clamp(32px,7vw,56px);margin:0 0 12px}
+.gradient{background:linear-gradient(90deg,var(--cyan),#b59aff);-webkit-background-clip:text;color:transparent}
+.sub{color:var(--muted);line-height:1.9;max-width:650px;margin:auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+.card{background:#111326ef;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 55px #0003}
+.card h2{font-size:19px;margin:0 0 16px}
+.field{display:block;width:100%;padding:14px 15px;border:1px solid #343653;background:#090b19;border-radius:12px;color:white;font-size:15px;outline:none;margin:9px 0}
+.field:focus{border-color:var(--purple);box-shadow:0 0 0 3px #9875ff22}
+.btn{border:0;border-radius:12px;padding:13px 18px;background:linear-gradient(100deg,#7652e8,#287fcb);color:white;font-weight:800;font-size:15px;cursor:pointer;width:100%;margin-top:8px}
+.btn.secondary{background:#22243a;border:1px solid #3a3c5d}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.hidden{display:none!important}
+.msg{min-height:24px;color:var(--cyan);font-size:13px;line-height:1.7;margin-top:10px}
+.muted{color:var(--muted);font-size:13px;line-height:1.8}
+.userbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0}
+.userbar button{width:auto;margin:0}
+.notice{border:1px solid #66552b;background:#292312;color:#f5d995;padding:12px;border-radius:12px;font-size:13px;line-height:1.8;margin-top:14px}
+footer{text-align:center;color:#73758f;font-size:12px;margin-top:34px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.wrap{padding-top:18px}.top{margin-bottom:28px}.card{padding:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">TOFAS</div><div class="pill">AI BROWSER ASSISTANT</div></header>
+
+<section class="hero">
+<div class="orb" aria-hidden="true"></div>
+<h1>ذكاء اصطناعي <span class="gradient">يرافق تصفحك</span></h1>
+<p class="sub">مساعد واحد يفهم محتوى الصفحة المفتوحة، ويساعدك في الأسئلة والمعلومات أثناء التصفح.</p>
+</section>
+
+<section id="authArea" class="grid">
+<div class="card">
+<h2>إنشاء حساب</h2>
+<input id="regName" class="field" autocomplete="name" placeholder="الاسم">
+<input id="regEmail" class="field" type="email" autocomplete="email" placeholder="البريد الإلكتروني">
+<input id="regPass" class="field" type="password" autocomplete="new-password" placeholder="كلمة المرور (6 أحرف على الأقل)">
+<button id="registerBtn" class="btn">إنشاء الحساب</button>
+<p class="muted">سيُطلب منك تأكيد بريدك الإلكتروني قبل استخدام المساعد.</p>
+</div>
+<div class="card">
+<h2>تسجيل الدخول</h2>
+<input id="loginEmail" class="field" type="email" autocomplete="email" placeholder="البريد الإلكتروني">
+<input id="loginPass" class="field" type="password" autocomplete="current-password" placeholder="كلمة المرور">
+<button id="loginBtn" class="btn">دخول</button>
+<button id="resetBtn" class="btn secondary">نسيت كلمة المرور؟</button>
+<p class="muted">التسجيل متاح بالبريد الإلكتروني وكلمة المرور فقط.</p>
+</div>
+</section>
+
+<p id="authMsg" class="msg" role="status"></p>
+
+<section id="appArea" class="card hidden">
+<div class="userbar">
+<div><strong>مرحبًا بك في TOFAS</strong><div id="userEmail" class="muted"></div></div>
+<button id="logoutBtn" class="btn secondary">تسجيل الخروج</button>
+</div>
+<h2>ابدأ التصفح بمساعدة TOFAS</h2>
+<label class="muted" for="pageUrl">أدخل رابط الصفحة التي تريد فتحها</label>
+<input id="pageUrl" class="field" type="url" inputmode="url" placeholder="https://example.com">
+<button id="openBtn" class="btn">فتح الصفحة</button>
+<div class="notice">هذه نسخة تأسيسية: فتح الرابط متاح، لكن الكرة العائمة وقراءة محتوى المواقع تحتاجان إضافة المتصفح أو متصفح TOFAS الخاص.</div>
+<p id="launchMsg" class="msg" role="status"></p>
+</section>
+<footer>TOFAS © 2026 — مساعد واحد، تجربة تصفح أذكى</footer>
+</div>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,onAuthStateChanged,signOut,updateProfile}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyBU52EQ3cXd5zjtem2ChucZpD1WBwqNgEo",
+authDomain:"tofas-b8111.firebaseapp.com",
+projectId:"tofas-b8111",
+storageBucket:"tofas-b8111.firebasestorage.app",
+messagingSenderId:"402135103355",
+appId:"1:402135103355:web:ec6aa1540a080aacc5efde",
+measurementId:"G-S4BPGY6PG3"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const $=id=>document.getElementById(id);
+const say=(id,text)=>$(id).textContent=text;
+const friendlyError=e=>({
+"auth/email-already-in-use":"هذا البريد مسجل بالفعل.",
+"auth/invalid-email":"البريد الإلكتروني غير صحيح.",
+"auth/weak-password":"كلمة المرور ضعيفة؛ استخدم 6 أحرف على الأقل.",
+"auth/invalid-credential":"البريد أو كلمة المرور غير صحيحة.",
+"auth/too-many-requests":"محاولات كثيرة. حاول لاحقًا."
+}[e.code]||"حدث خطأ. تحقق من البيانات وحاول مرة أخرى.");
+
+$("registerBtn").onclick=async()=>{
+const name=$("regName").value.trim(),email=$("regEmail").value.trim(),pass=$("regPass").value;
+if(!name||!email||pass.length<6)return say("authMsg","أكمل الاسم والبريد وكلمة مرور من 6 أحرف على الأقل.");
+$("registerBtn").disabled=true;
+try{
+const cred=await createUserWithEmailAndPassword(auth,email,pass);
+await updateProfile(cred.user,{displayName:name});
+await sendEmailVerification(cred.user);
+say("authMsg","تم إنشاء الحساب. افتح بريدك واضغط رابط التأكيد، ثم سجّل الدخول.");
+await signOut(auth);
+}catch(e){say("authMsg",friendlyError(e));}
+finally{$("registerBtn").disabled=false;}
+};
+
+$("loginBtn").onclick=async()=>{
+$("loginBtn").disabled=true;
+try{
+const cred=await signInWithEmailAndPassword(auth,$("loginEmail").value.trim(),$("loginPass").value);
+if(!cred.user.emailVerified){
+await signOut(auth);
+return say("authMsg","أكد بريدك الإلكتروني أولًا من الرسالة التي أرسلناها لك.");
+}
+say("authMsg","");
+}catch(e){say("authMsg",friendlyError(e));}
+finally{$("loginBtn").disabled=false;}
+};
+
+$("resetBtn").onclick=async()=>{
+const email=$("loginEmail").value.trim();
+if(!email)return say("authMsg","اكتب بريدك الإلكتروني أولًا.");
+try{
+await sendPasswordResetEmail(auth,email);
+say("authMsg","أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك.");
+}catch(e){say("authMsg",friendlyError(e));}
+};
+
+$("logoutBtn").onclick=()=>signOut(auth);
+
+$("openBtn").onclick=()=>{
+let value=$("pageUrl").value.trim();
+if(!/^https?:\/\//i.test(value))value="https://"+value;
+try{
+const url=new URL(value);
+if(!["http:","https:"].includes(url.protocol))throw new Error();
+window.open(url.href,"_blank","noopener,noreferrer");
+say("launchMsg","تم طلب فتح الصفحة في علامة تبويب جديدة.");
+}catch{say("launchMsg","الرابط غير صحيح. أدخل رابطًا يبدأ بـ https://");}
+};
+
+onAuthStateChanged(auth,user=>{
+const ok=!!user&&user.emailVerified;
+$("authArea").classList.toggle("hidden",ok);
+$("appArea").classList.toggle("hidden",!ok);
+if(ok)$("userEmail").textContent=user.email;
+});
+</script>
+</body>
+</html>
