@@ -1,169 +1,397 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080914">
-<title>TOFAS — مساعدك الذكي</title>
+<title>TOFAS | مساعدك الذكي</title>
 <style>
-:root{color-scheme:dark;--bg:#080914;--panel:#111326;--line:#292b49;--purple:#9875ff;--cyan:#28d8ef;--muted:#a6a8c2}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 85% 0,#24204a 0,transparent 34%),var(--bg);color:#f7f7ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;min-height:100vh}
-.wrap{max-width:1000px;margin:auto;padding:24px 16px 60px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:42px}
-.brand{font-size:25px;font-weight:900;letter-spacing:2px;background:linear-gradient(90deg,var(--cyan),var(--purple));-webkit-background-clip:text;color:transparent}
-.pill{border:1px solid var(--line);border-radius:30px;padding:8px 12px;color:var(--muted);font-size:12px}
-.hero{text-align:center;margin:32px auto 26px}
-.orb{width:82px;height:82px;margin:0 auto 20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#b9a6ff 8%,#8c62ff 32%,#172b69 67%,#08111f 100%);box-shadow:0 0 25px #8c62ff99,0 0 65px #28d8ef44;position:relative}
-.orb:after{content:"";position:absolute;inset:-8px;border:1px solid #9c7cff88;border-radius:50%}
-h1{font-size:clamp(32px,7vw,56px);margin:0 0 12px}
-.gradient{background:linear-gradient(90deg,var(--cyan),#b59aff);-webkit-background-clip:text;color:transparent}
-.sub{color:var(--muted);line-height:1.9;max-width:650px;margin:auto}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
-.card{background:#111326ef;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 55px #0003}
-.card h2{font-size:19px;margin:0 0 16px}
-.field{display:block;width:100%;padding:14px 15px;border:1px solid #343653;background:#090b19;border-radius:12px;color:white;font-size:15px;outline:none;margin:9px 0}
-.field:focus{border-color:var(--purple);box-shadow:0 0 0 3px #9875ff22}
-.btn{border:0;border-radius:12px;padding:13px 18px;background:linear-gradient(100deg,#7652e8,#287fcb);color:white;font-weight:800;font-size:15px;cursor:pointer;width:100%;margin-top:8px}
-.btn.secondary{background:#22243a;border:1px solid #3a3c5d}
-.btn:disabled{opacity:.55;cursor:not-allowed}
-.hidden{display:none!important}
-.msg{min-height:24px;color:var(--cyan);font-size:13px;line-height:1.7;margin-top:10px}
-.muted{color:var(--muted);font-size:13px;line-height:1.8}
-.userbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0}
-.userbar button{width:auto;margin:0}
-.notice{border:1px solid #66552b;background:#292312;color:#f5d995;padding:12px;border-radius:12px;font-size:13px;line-height:1.8;margin-top:14px}
-footer{text-align:center;color:#73758f;font-size:12px;margin-top:34px}
-@media(max-width:700px){.grid{grid-template-columns:1fr}.wrap{padding-top:18px}.top{margin-bottom:28px}.card{padding:18px}}
+:root {
+  --bg:#080914;
+  --panel:#111326;
+  --line:#292b49;
+  --purple:#9875ff;
+  --cyan:#28d8ef;
+  --muted:#a6a8c2;
+}
+* { box-sizing:border-box }
+body {
+  margin:0;
+  min-height:100vh;
+  background:radial-gradient(circle at 85% 0,#24204a,transparent 35%),var(--bg);
+  color:#f7f7ff;
+  font-family:Arial,Tahoma,sans-serif;
+}
+button,input,textarea { font:inherit }
+.wrap { max-width:950px;margin:auto;padding:20px 15px 50px }
+header {
+  display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:35px;
+}
+.logo {
+  font-size:27px;font-weight:900;letter-spacing:3px;
+  background:linear-gradient(90deg,var(--cyan),var(--purple));
+  -webkit-background-clip:text;color:transparent;
+}
+.tag {
+  color:var(--muted);font-size:11px;
+  border:1px solid var(--line);padding:8px 12px;border-radius:30px;
+}
+.hero { text-align:center;margin:35px 0 }
+.orb {
+  width:75px;height:75px;border-radius:50%;margin:0 auto 20px;
+  background:radial-gradient(circle at 35% 30%,white,#a58aff 20%,#6845d9 50%,#10204d 80%);
+  box-shadow:0 0 35px #9875ff99,0 0 70px #28d8ef33;
+}
+h1 { font-size:clamp(30px,7vw,48px);margin:0 0 12px }
+.gradient {
+  background:linear-gradient(90deg,var(--cyan),#b59aff);
+  -webkit-background-clip:text;color:transparent;
+}
+.sub { color:var(--muted);line-height:1.9 }
+.card {
+  background:#111326ee;border:1px solid var(--line);
+  border-radius:19px;padding:20px;margin-bottom:15px;
+}
+h2 { font-size:19px;margin:0 0 15px }
+.grid { display:grid;grid-template-columns:1fr 1fr;gap:15px }
+.field {
+  width:100%;padding:14px;margin:7px 0;
+  border:1px solid #343653;background:#090b19;
+  border-radius:12px;color:white;outline:none;
+}
+.field:focus { border-color:var(--purple) }
+.btn {
+  border:0;border-radius:12px;padding:13px 17px;
+  background:linear-gradient(100deg,#7652e8,#287fcb);
+  color:white;font-weight:bold;cursor:pointer;
+}
+.full { width:100%;margin-top:8px }
+.secondary { background:#252740;border:1px solid #414363 }
+.btn:disabled { opacity:.5 }
+.hidden { display:none!important }
+.muted { color:var(--muted);font-size:13px;line-height:1.8 }
+.msg { color:var(--cyan);font-size:13px;line-height:1.8;min-height:20px }
+.topline {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;flex-wrap:wrap;margin-bottom:15px;
+}
+.topline .btn { width:auto }
+.chatbox {
+  height:390px;overflow-y:auto;padding:12px;
+  background:#090b19;border:1px solid var(--line);
+  border-radius:14px;margin:15px 0;
+}
+.bubble {
+  padding:12px 14px;border-radius:14px;
+  margin:9px 0;max-width:90%;line-height:1.8;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.user { background:#29234b;margin-right:auto }
+.bot { background:#172a3b;margin-left:auto;border:1px solid #24536a }
+.composer { display:flex;gap:8px;align-items:end }
+.composer textarea { resize:vertical;min-height:52px;max-height:130px;flex:1 }
+.notice {
+  background:#292312;border:1px solid #66552b;
+  color:#f5d995;padding:12px;border-radius:12px;
+  font-size:12px;line-height:1.8;margin-top:15px;
+}
+footer { text-align:center;color:#73758f;font-size:12px;margin-top:30px }
+@media(max-width:650px) {
+  .grid { grid-template-columns:1fr }
+  .chatbox { height:55vh;min-height:300px }
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header class="top"><div class="brand">TOFAS</div><div class="pill">AI BROWSER ASSISTANT</div></header>
+
+<header>
+  <div class="logo">TOFAS</div>
+  <div class="tag">AI BROWSER ASSISTANT</div>
+</header>
 
 <section class="hero">
-<div class="orb" aria-hidden="true"></div>
-<h1>ذكاء اصطناعي <span class="gradient">يرافق تصفحك</span></h1>
-<p class="sub">مساعد واحد يفهم محتوى الصفحة المفتوحة، ويساعدك في الأسئلة والمعلومات أثناء التصفح.</p>
+  <div class="orb"></div>
+  <h1>مرحبًا بك في <span class="gradient">TOFAS</span></h1>
+  <p class="sub">مساعدك الذكي في مكان واحد.</p>
 </section>
 
 <section id="authArea" class="grid">
-<div class="card">
-<h2>إنشاء حساب</h2>
-<input id="regName" class="field" autocomplete="name" placeholder="الاسم">
-<input id="regEmail" class="field" type="email" autocomplete="email" placeholder="البريد الإلكتروني">
-<input id="regPass" class="field" type="password" autocomplete="new-password" placeholder="كلمة المرور (6 أحرف على الأقل)">
-<button id="registerBtn" class="btn">إنشاء الحساب</button>
-<p class="muted">سيُطلب منك تأكيد بريدك الإلكتروني قبل استخدام المساعد.</p>
-</div>
-<div class="card">
-<h2>تسجيل الدخول</h2>
-<input id="loginEmail" class="field" type="email" autocomplete="email" placeholder="البريد الإلكتروني">
-<input id="loginPass" class="field" type="password" autocomplete="current-password" placeholder="كلمة المرور">
-<button id="loginBtn" class="btn">دخول</button>
-<button id="resetBtn" class="btn secondary">نسيت كلمة المرور؟</button>
-<p class="muted">التسجيل متاح بالبريد الإلكتروني وكلمة المرور فقط.</p>
-</div>
+  <div class="card">
+    <h2>إنشاء حساب جديد</h2>
+    <input id="regName" class="field" placeholder="اسمك">
+    <input id="regEmail" class="field" type="email" placeholder="البريد الإلكتروني">
+    <input id="regPass" class="field" type="password" placeholder="كلمة المرور">
+    <button id="registerBtn" class="btn full">إنشاء الحساب</button>
+  </div>
+
+  <div class="card">
+    <h2>تسجيل الدخول</h2>
+    <input id="loginEmail" class="field" type="email" placeholder="البريد الإلكتروني">
+    <input id="loginPass" class="field" type="password" placeholder="كلمة المرور">
+    <button id="loginBtn" class="btn full">دخول</button>
+    <button id="resetBtn" class="btn secondary full">نسيت كلمة المرور؟</button>
+  </div>
 </section>
 
-<p id="authMsg" class="msg" role="status"></p>
+<p id="authMsg" class="msg"></p>
 
 <section id="appArea" class="card hidden">
-<div class="userbar">
-<div><strong>مرحبًا بك في TOFAS</strong><div id="userEmail" class="muted"></div></div>
-<button id="logoutBtn" class="btn secondary">تسجيل الخروج</button>
-</div>
-<h2>ابدأ التصفح بمساعدة TOFAS</h2>
-<label class="muted" for="pageUrl">أدخل رابط الصفحة التي تريد فتحها</label>
-<input id="pageUrl" class="field" type="url" inputmode="url" placeholder="https://example.com">
-<button id="openBtn" class="btn">فتح الصفحة</button>
-<div class="notice">هذه نسخة تأسيسية: فتح الرابط متاح، لكن الكرة العائمة وقراءة محتوى المواقع تحتاجان إضافة المتصفح أو متصفح TOFAS الخاص.</div>
-<p id="launchMsg" class="msg" role="status"></p>
+  <div class="topline">
+    <div>
+      <strong>مساعد TOFAS الذكي</strong>
+      <div id="userEmail" class="muted"></div>
+    </div>
+    <button id="logoutBtn" class="btn secondary">تسجيل الخروج</button>
+  </div>
+
+  <div id="chatbox" class="chatbox">
+    <div class="bubble bot">أهلًا بك! أنا مساعد TOFAS. اكتب سؤالك وسأساعدك.</div>
+  </div>
+
+  <div class="composer">
+    <textarea id="question" class="field" placeholder="اكتب سؤالك هنا..."></textarea>
+    <button id="sendBtn" class="btn">إرسال</button>
+  </div>
+
+  <p id="chatMsg" class="msg"></p>
+
+  <div class="notice">
+    يمكنك سؤال المساعد عن أي موضوع نصي. فتح المواقع متاح، لكن قراءة محتوى المواقع الأخرى تلقائيًا والكرة العائمة تحتاجان إلى بناء متصفح TOFAS أو إضافة متصفح مستقلة.
+  </div>
+
+  <hr style="border-color:#292b49;margin:22px 0">
+
+  <h2>فتح موقع</h2>
+  <input id="pageUrl" class="field" type="url" placeholder="https://example.com">
+  <button id="openBtn" class="btn full">فتح الموقع في علامة جديدة</button>
+  <p id="launchMsg" class="msg"></p>
 </section>
-<footer>TOFAS © 2026 — مساعد واحد، تجربة تصفح أذكى</footer>
+
+<footer>TOFAS © 2026</footer>
 </div>
 
 <script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,onAuthStateChanged,signOut,updateProfile}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
-const firebaseConfig={
-apiKey:"AIzaSyBU52EQ3cXd5zjtem2ChucZpD1WBwqNgEo",
-authDomain:"tofas-b8111.firebaseapp.com",
-projectId:"tofas-b8111",
-storageBucket:"tofas-b8111.firebasestorage.app",
-messagingSenderId:"402135103355",
-appId:"1:402135103355:web:ec6aa1540a080aacc5efde",
-measurementId:"G-S4BPGY6PG3"
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  onAuthStateChanged,
+  signOut,
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+// إعدادات مشروع Firebase الحالي TOFAS
+const firebaseConfig = {
+  apiKey: "AIzaSyBU52EQ3cXd5zjtem2ChucZpD1WBwqNgEo",
+  authDomain: "tofas-b8111.firebaseapp.com",
+  projectId: "tofas-b8111",
+  storageBucket: "tofas-b8111.firebasestorage.app",
+  messagingSenderId: "402135103355",
+  appId: "1:402135103355:web:ec6aa1540a080aacc5efde",
+  measurementId: "G-S4BPGY6PG3"
 };
 
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const $=id=>document.getElementById(id);
-const say=(id,text)=>$(id).textContent=text;
-const friendlyError=e=>({
-"auth/email-already-in-use":"هذا البريد مسجل بالفعل.",
-"auth/invalid-email":"البريد الإلكتروني غير صحيح.",
-"auth/weak-password":"كلمة المرور ضعيفة؛ استخدم 6 أحرف على الأقل.",
-"auth/invalid-credential":"البريد أو كلمة المرور غير صحيحة.",
-"auth/too-many-requests":"محاولات كثيرة. حاول لاحقًا."
-}[e.code]||"حدث خطأ. تحقق من البيانات وحاول مرة أخرى.");
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const $ = id => document.getElementById(id);
 
-$("registerBtn").onclick=async()=>{
-const name=$("regName").value.trim(),email=$("regEmail").value.trim(),pass=$("regPass").value;
-if(!name||!email||pass.length<6)return say("authMsg","أكمل الاسم والبريد وكلمة مرور من 6 أحرف على الأقل.");
-$("registerBtn").disabled=true;
-try{
-const cred=await createUserWithEmailAndPassword(auth,email,pass);
-await updateProfile(cred.user,{displayName:name});
-await sendEmailVerification(cred.user);
-say("authMsg","تم إنشاء الحساب. افتح بريدك واضغط رابط التأكيد، ثم سجّل الدخول.");
-await signOut(auth);
-}catch(e){say("authMsg",friendlyError(e));}
-finally{$("registerBtn").disabled=false;}
-};
-
-$("loginBtn").onclick=async()=>{
-$("loginBtn").disabled=true;
-try{
-const cred=await signInWithEmailAndPassword(auth,$("loginEmail").value.trim(),$("loginPass").value);
-if(!cred.user.emailVerified){
-await signOut(auth);
-return say("authMsg","أكد بريدك الإلكتروني أولًا من الرسالة التي أرسلناها لك.");
+function message(id, text) {
+  $(id).textContent = text;
 }
-say("authMsg","");
-}catch(e){say("authMsg",friendlyError(e));}
-finally{$("loginBtn").disabled=false;}
+
+function friendlyError(error) {
+  const errors = {
+    "auth/email-already-in-use": "هذا البريد مسجل بالفعل.",
+    "auth/invalid-email": "البريد الإلكتروني غير صحيح.",
+    "auth/weak-password": "كلمة المرور يجب أن تكون 6 أحرف على الأقل.",
+    "auth/invalid-credential": "البريد أو كلمة المرور غير صحيحين.",
+    "auth/too-many-requests": "محاولات كثيرة. حاول لاحقًا."
+  };
+  return errors[error.code] || "حدث خطأ. حاول مرة أخرى.";
+}
+
+// إنشاء حساب
+$("registerBtn").onclick = async () => {
+  const name = $("regName").value.trim();
+  const email = $("regEmail").value.trim();
+  const password = $("regPass").value;
+
+  if (!name || !email || password.length < 6) {
+    return message("authMsg", "أكمل البيانات وتأكد من كلمة المرور.");
+  }
+
+  $("registerBtn").disabled = true;
+
+  try {
+    const result = await createUserWithEmailAndPassword(auth, email, password);
+    await updateProfile(result.user, { displayName: name });
+    await sendEmailVerification(result.user);
+    await signOut(auth);
+    message("authMsg", "تم إنشاء الحساب. افتح بريدك واضغط رابط التأكيد.");
+  } catch (error) {
+    message("authMsg", friendlyError(error));
+  } finally {
+    $("registerBtn").disabled = false;
+  }
 };
 
-$("resetBtn").onclick=async()=>{
-const email=$("loginEmail").value.trim();
-if(!email)return say("authMsg","اكتب بريدك الإلكتروني أولًا.");
-try{
-await sendPasswordResetEmail(auth,email);
-say("authMsg","أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك.");
-}catch(e){say("authMsg",friendlyError(e));}
+// تسجيل الدخول
+$("loginBtn").onclick = async () => {
+  $("loginBtn").disabled = true;
+
+  try {
+    const result = await signInWithEmailAndPassword(
+      auth,
+      $("loginEmail").value.trim(),
+      $("loginPass").value
+    );
+
+    if (!result.user.emailVerified) {
+      await signOut(auth);
+      return message("authMsg", "أكد بريدك الإلكتروني أولًا.");
+    }
+
+    message("authMsg", "");
+  } catch (error) {
+    message("authMsg", friendlyError(error));
+  } finally {
+    $("loginBtn").disabled = false;
+  }
 };
 
-$("logoutBtn").onclick=()=>signOut(auth);
+// استعادة كلمة المرور
+$("resetBtn").onclick = async () => {
+  const email = $("loginEmail").value.trim();
 
-$("openBtn").onclick=()=>{
-let value=$("pageUrl").value.trim();
-if(!/^https?:\/\//i.test(value))value="https://"+value;
-try{
-const url=new URL(value);
-if(!["http:","https:"].includes(url.protocol))throw new Error();
-window.open(url.href,"_blank","noopener,noreferrer");
-say("launchMsg","تم طلب فتح الصفحة في علامة تبويب جديدة.");
-}catch{say("launchMsg","الرابط غير صحيح. أدخل رابطًا يبدأ بـ https://");}
+  if (!email) {
+    return message("authMsg", "اكتب بريدك الإلكتروني أولًا.");
+  }
+
+  try {
+    await sendPasswordResetEmail(auth, email);
+    message("authMsg", "تم إرسال رابط استعادة كلمة المرور إلى بريدك.");
+  } catch (error) {
+    message("authMsg", friendlyError(error));
+  }
 };
 
-onAuthStateChanged(auth,user=>{
-const ok=!!user&&user.emailVerified;
-$("authArea").classList.toggle("hidden",ok);
-$("appArea").classList.toggle("hidden",!ok);
-if(ok)$("userEmail").textContent=user.email;
+$("logoutBtn").onclick = () => signOut(auth);
+
+// مراقبة حالة الحساب
+onAuthStateChanged(auth, user => {
+  const loggedIn = !!user && user.emailVerified;
+
+  $("authArea").classList.toggle("hidden", loggedIn);
+  $("appArea").classList.toggle("hidden", !loggedIn);
+
+  if (loggedIn) {
+    $("userEmail").textContent = user.email;
+  }
 });
+
+// عرض رسالة في المحادثة
+function addBubble(text, type) {
+  const bubble = document.createElement("div");
+  bubble.className = "bubble " + type;
+  bubble.textContent = text;
+  $("chatbox").appendChild(bubble);
+  $("chatbox").scrollTop = $("chatbox").scrollHeight;
+  return bubble;
+}
+
+let conversation = [];
+
+// إرسال السؤال للمساعد
+async function sendQuestion() {
+  const user = auth.currentUser;
+  const question = $("question").value.trim();
+
+  if (!user || !user.emailVerified) {
+    return message("chatMsg", "سجّل الدخول أولًا.");
+  }
+
+  if (!question) return;
+
+  $("question").value = "";
+  $("sendBtn").disabled = true;
+  message("chatMsg", "جاري التفكير...");
+
+  addBubble(question, "user");
+  conversation.push({ role: "user", content: question });
+
+  try {
+    const token = await user.getIdToken();
+
+    const response = await fetch("/api/assistant", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({ messages: conversation })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "تعذر الاتصال بالمساعد.");
+    }
+
+    const answer = data.answer || "لم تصل إجابة.";
+    addBubble(answer, "bot");
+    conversation.push({ role: "assistant", content: answer });
+    message("chatMsg", "");
+  } catch (error) {
+    addBubble(error.message || "حدث خطأ في الاتصال.", "bot");
+    conversation.pop();
+    message("chatMsg", "تعذر إرسال السؤال.");
+  } finally {
+    $("sendBtn").disabled = false;
+    $("question").focus();
+  }
+}
+
+$("sendBtn").onclick = sendQuestion;
+
+$("question").addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendQuestion();
+  }
+});
+
+// فتح موقع
+$("openBtn").onclick = () => {
+  let value = $("pageUrl").value.trim();
+
+  if (!value) {
+    return message("launchMsg", "اكتب رابط الموقع أولًا.");
+  }
+
+  if (!/^https?:\/\//i.test(value)) {
+    value = "https://" + value;
+  }
+
+  try {
+    const url = new URL(value);
+
+    if (!["http:", "https:"].includes(url.protocol)) {
+      throw new Error();
+    }
+
+    window.open(url.href, "_blank", "noopener,noreferrer");
+    message("launchMsg", "تم طلب فتح الموقع في علامة جديدة.");
+  } catch {
+    message("launchMsg", "الرابط غير صحيح.");
+  }
+};
 </script>
 </body>
 </html>
